@@ -3,25 +3,53 @@
 # Whitelist-specific sources live in sources-whitelist.txt and are checked first.
 
 # radarhub through happy-decoder (the source from the original r.py)
-https://happy-decoder.cc/p/ua=v2raytun,android,hwid=off,txt/https://radarhub.top/v2ray.txt
+# https://happy-decoder.cc/p/ua=v2raytun,android,hwid=off,txt/https://radarhub.top/v2ray.txt
 
 # rjsxrd bypass list
-https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt
+# https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt
 
 # wuqb2i4f/xray-config-toolkit
-https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri
+# https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri
 
 # NoMoreWalls
-https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt
+# https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt
 
 # ts-sf/fly
-https://raw.githubusercontent.com/ts-sf/fly/main/v2
+# https://raw.githubusercontent.com/ts-sf/fly/main/v2
 
 # roosterkid/openproxylist
-https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt
+# https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt
 
 # ermaozi/get_subscribe
-https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt
+# https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt
 
 # mahdibland/ShadowsocksAggregator
-https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt
+# https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt
+
+
+# === ZIENG2 ===
+https://raw.githubusercontent.com/zieng2/wl/main/vless.txt
+https://raw.githubusercontent.com/zieng2/wl/main/vless_lite.txt
+https://raw.githubusercontent.com/zieng2/wl/main/vless_universal.txt
+
+# === IGARECK / VPN CONFIGS FOR RUSSIA ===
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS_mobile.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_SS+All_RUS.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/BLACK_SS_WEAK_DPI_RUS.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/Vless-Reality-White-Lists-Rus-Mobile.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/WHITE-CIDR-RU-all.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/WHITE-CIDR-RU-checked.txt
+https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/main/WHITE-SNI-RU-all.txt
+
+# === SPLATE VPN / TESTED IN RUSSIA ===
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/vless.txt
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/only_vless.txt
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/whitelist.txt
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/ru.txt
+
+# === IMNOCREW / RU NODES ===
+https://raw.githubusercontent.com/imnocrew/vpn-configs/master/ru.txt
+
+# === SLXKWARE ===
+https://raw.githubusercontent.com/slxkware/Vless-list/main/vless.txt
