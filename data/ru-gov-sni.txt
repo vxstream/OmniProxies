@@ -1,0 +1,37 @@
+# Suffixes of Russian government services used to tag configs whose SNI is a gov domain.
+# One suffix per line; matches the domain itself and any subdomain.
+gov.ru
+gosuslugi.ru
+gosuslugi.gov.ru
+mos.ru
+mosreg.ru
+kremlin.ru
+government.ru
+council.gov.ru
+duma.gov.ru
+cbr.ru
+nalog.ru
+nalog.gov.ru
+pfr.gov.ru
+sfr.gov.ru
+fssp.gov.ru
+mchs.gov.ru
+mvd.ru
+xn--b1aew.xn--p1ai
+rosguard.gov.ru
+minzdrav.gov.ru
+minfin.gov.ru
+mintrud.gov.ru
+minobrnauki.gov.ru
+minpromtorg.gov.ru
+minstroyrf.gov.ru
+zakupki.gov.ru
+russia.gov.ru
+rkn.gov.ru
+rostransnadzor.gov.ru
+culture.gov.ru
+edu.gov.ru
+mintrans.gov.ru
+minenergo.gov.ru
+minvostokrazvitiya.gov.ru
+gibdd.ru

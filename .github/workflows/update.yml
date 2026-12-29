@@ -1,0 +1,88 @@
+name: update
+
+on:
+  schedule:
+    # every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "omniproxies.py"
+      - "sources.txt"
+      - "data/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: omniproxies-update
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      OUT_DIR: out
+      STATE_DIR: out/state
+      TCP_CONCURRENCY: "400"
+      SINGBOX_CONCURRENCY: "48"
+      SINGBOX_BUDGET_MIN: "45"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore caches from the output branch
+        run: |
+          mkdir -p out/state
+          if git fetch --depth=1 origin output:refs/remotes/origin/output 2>/dev/null; then
+            for f in geo_cache.json singbox_cache.json; do
+              if git show "origin/output:state/$f" > "out/state/$f" 2>/dev/null; then
+                echo "restored $f"
+              else
+                rm -f "out/state/$f"
+              fi
+            done
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install sing-box
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/SagerNet/sing-box/releases/latest | jq -r .tag_name)
+          ver="${tag#v}"
+          url="https://github.com/SagerNet/sing-box/releases/download/${tag}/sing-box-${ver}-linux-amd64.tar.gz"
+          curl -fsSL "$url" -o /tmp/sing-box.tar.gz
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp
+          sudo install -m 0755 "/tmp/sing-box-${ver}-linux-amd64/sing-box" /usr/local/bin/sing-box
+          sing-box version | head -1
+
+      - name: Collect, check and sort
+        run: python omniproxies.py
+
+      - name: Publish to output branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh out output
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omniproxies
+          path: out
+          retention-days: 14

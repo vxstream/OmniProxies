@@ -1,0 +1,39 @@
+# Subscription sources, one URL per line. Lines starting with # are ignored.
+# Plain lists and base64-encoded subscriptions are both supported.
+
+# radarhub through happy-decoder (the source from the original r.py)
+https://happy-decoder.cc/p/ua=v2raytun,android,hwid=off,txt/https://radarhub.top/v2ray.txt
+
+# mahdibland/V2RayAggregator — merged subscription (~4k configs)
+https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt
+https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt
+
+# rjsxrd bypass list
+https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt
+
+# ALIILAPRO/v2rayNG-Config
+https://raw.githubusercontent.com/ALIILAPRO/v2rayNG-Config/main/sub.txt
+
+# NoMoreWalls
+https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt
+
+# wuqb2i4f/xray-config-toolkit
+https://raw.githubusercontent.com/wuqb2i4f/xray-config-toolkit/main/output/base64/mix-uri
+
+# ermaozi/get_subscribe
+https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt
+
+# Pawdroid/Free-servers
+https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub
+
+# ripaojiedian/freenode
+https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub
+
+# roosterkid/openproxylist
+https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt
+
+# splatedk-web/vless-splate-configs-country
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/ai.txt
+
+# ts-sf/fly
+https://raw.githubusercontent.com/ts-sf/fly/main/v2
