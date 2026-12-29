@@ -73,6 +73,9 @@ for _noisy in ("aiohttp", "urllib3"):
 OUT_DIR            = os.getenv("OUT_DIR", os.path.join(ROOT, "dist"))
 STATE_DIR          = os.getenv("STATE_DIR", os.path.join(ROOT, "state"))
 SOURCES_FILE       = os.getenv("SOURCES_FILE", os.path.join(ROOT, "sources.txt"))
+WHITELIST_SOURCES_FILE = os.getenv(
+    "WHITELIST_SOURCES_FILE", os.path.join(ROOT, "sources-whitelist.txt")
+)
 GOV_SNI_FILE       = os.getenv("GOV_SNI_FILE", os.path.join(ROOT, "data", "ru-gov-sni.txt"))
 
 WHITELIST_CIDR_URL = os.getenv(
@@ -112,6 +115,7 @@ SINGBOX_BUDGET_MIN    = int(os.getenv("SINGBOX_BUDGET_MIN", "40"))
 SINGBOX_BIN_ENV       = os.getenv("SINGBOX_BIN", "").strip()
 
 MAX_LINKS          = int(os.getenv("MAX_LINKS", "0"))
+MAX_ENDPOINTS      = int(os.getenv("MAX_ENDPOINTS", "2500"))
 
 PROTOCOLS = ("vless://", "vmess://", "trojan://", "ss://", "hysteria2://", "hy2://", "tuic://")
 
@@ -276,17 +280,23 @@ async def geo_lookup(ips):
 # SOURCES / FETCH
 # ═══════════════════════════════════════════════════════════════════════
 
-def load_sources():
+def _read_url_file(path):
     lines = []
-    if os.path.exists(SOURCES_FILE):
-        with open(SOURCES_FILE, encoding="utf-8") as f:
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
             for raw in f:
                 line = raw.strip()
                 if line and not line.startswith("#"):
                     lines.append(line)
+    return lines
+
+
+def load_sources():
+    general = _read_url_file(SOURCES_FILE)
+    whitelist = _read_url_file(WHITELIST_SOURCES_FILE)
     extra = [x.strip() for x in os.getenv("EXTRA_SOURCES", "").split() if x.strip()]
-    sources = list(dict.fromkeys(lines + extra))
-    return sources
+    sources = list(dict.fromkeys(general + whitelist + extra))
+    return sources, set(whitelist)
 
 
 def extract_links(text: str) -> set:
@@ -338,13 +348,15 @@ async def fetch_all(sources):
 
     links = set()
     stats = []
+    per_source = {}
     for url, text in zip(sources, results):
         found = extract_links(text)
+        per_source[url] = found
         links.update(found)
         stats.append({"url": url, "ok": bool(text), "bytes": len(text or ""), "links": len(found)})
         status = "ok" if text else "fail"
         log.info(f"source {status}: {len(found)} links  {url}")
-    return links, stats
+    return links, stats, per_source
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -1201,6 +1213,10 @@ def classify(servers, wl, gov_suffixes):
                 tags.append("ru-whitelist-cidr")
             if ip in wl.exact_ips:
                 tags.append("ru-whitelist-ip")
+        if "ru-whitelist-cidr" in tags and "ru-whitelist-sni" in tags:
+            tags.append("ru-whitelist-both")
+        if s.get("wl_source"):
+            tags.append("ru-wl-source")
         s["tags"] = tags
         s["kind"] = server_kind(s.get("proto", ""), s.get("security", ""), s.get("type", ""))
     return servers
@@ -1330,6 +1346,16 @@ def write_readme(path, servers, index, out_dir):
     table("Варианты (протокол+транспорт+security)", index.get("by_kind", {}), "by-kind")
     table("Теги", index.get("by_tag", {}), "by-tag")
 
+    lines.append("## Что значат теги")
+    lines.append("")
+    lines.append("- `ru-whitelist-both` — IP сервера в CIDR белого списка РФ **и** SNI в списке доменов (самое надёжное при строгой фильтрации).")
+    lines.append("- `ru-whitelist-cidr` — IP сервера в CIDR белого списка РФ.")
+    lines.append("- `ru-whitelist-ip` — IP сервера в точном списке IP белого списка.")
+    lines.append("- `ru-whitelist-sni` — SNI входит в список доменов белого списка.")
+    lines.append("- `ru-wl-source` — конфиг из источника, заточенного под белые списки.")
+    lines.append("- `ru-gov-sni` — SNI российского госсервиса.")
+    lines.append("")
+
     wl = index.get("whitelist") or {}
     if wl:
         lines.append("## Белые списки РФ")
@@ -1383,6 +1409,7 @@ def _build_candidates(alive, geo):
             "jitter_ms": c.get("jitter_ms"),
             "success_rate": c.get("success_rate"),
             "hash": c["hash"],
+            "wl_source": bool(c.get("wl_source")),
         })
     return unique
 
@@ -1393,21 +1420,37 @@ async def run():
     os.makedirs(OUT_DIR, exist_ok=True)
     load_geo_cache()
 
-    sources = load_sources()
-    log.info(f"sources: {len(sources)}")
+    sources, wl_source_urls = load_sources()
+    log.info(f"sources: {len(sources)} (whitelist-specific: {len(wl_source_urls)})")
 
-    links, source_stats = await fetch_all(sources)
+    links, source_stats, per_source = await fetch_all(sources)
     log.info(f"fetched {len(links)} unique links")
 
     if MAX_LINKS > 0:
         links = set(sorted(links)[:MAX_LINKS])
         log.info(f"MAX_LINKS set: capped to {len(links)}")
 
+    wl_links = set()
+    for url in wl_source_urls:
+        wl_links |= per_source.get(url, set())
+
     parsed = parse_all(links)
-    log.info(f"parsed {len(parsed)} unique endpoints")
+    for p in parsed:
+        p["wl_source"] = p["link"] in wl_links
+    log.info(f"parsed {len(parsed)} unique endpoints ({sum(1 for p in parsed if p['wl_source'])} from whitelist sources)")
     if not parsed:
         log.error("no valid configs parsed — nothing to write")
         return 1
+
+    if MAX_ENDPOINTS > 0 and len(parsed) > MAX_ENDPOINTS:
+        prio = [p for p in parsed if p["wl_source"]]
+        rest = sorted((p for p in parsed if not p["wl_source"]), key=lambda p: p["hash"])
+        room = max(0, MAX_ENDPOINTS - len(prio))
+        parsed = prio + rest[:room]
+        log.info(
+            f"endpoint budget {MAX_ENDPOINTS}: kept {len(parsed)} "
+            f"(whitelist sources {len(prio)}, general {min(room, len(rest))})"
+        )
 
     hosts = list({p["host"] for p in parsed})
     ip_map = await resolve_hosts(hosts)

@@ -1,0 +1,25 @@
+# Sources maintained specifically for Russian mobile whitelist mode.
+# Their configs are checked first and tagged ru-wl-source.
+
+# splatedk-web: "Белые списки (БС) — серверы из актуальных белых списков под мобильный интернет РФ"
+https://raw.githubusercontent.com/splatedk-web/vless-splate-configs-country/refs/heads/main/subscriptions/whitelist.txt
+
+# hussaroff/lte-universal-checked
+https://raw.githubusercontent.com/hussaroff/lte-universal-checked/main/whitelist.txt
+
+# zieng2/wl — подписка для обхода белых списков, обновляется каждый час
+https://raw.githubusercontent.com/zieng2/wl/main/vless_universal.txt
+https://raw.githubusercontent.com/zieng2/wl/main/vless_lite.txt
+
+# vsvavan2/vpn-config-rkn — WHITE (белые списки) рабочие ключи
+https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/WHITE_CIDR_RU_all_working.txt
+https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/WHITE_CIDR_RU_checked_working.txt
+https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/WHITE_Reality_Mobile_working.txt
+https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/WHITE_Reality_Mobile_2_working.txt
+https://raw.githubusercontent.com/vsvavan2/vpn-config-rkn/main/output/WHITE_SNI_RU_all_working.txt
+
+# Bingo-VPN — обход глушилок LTE/4G
+https://raw.githubusercontent.com/pyatovsergey0105-maker/Bingo-VPN/main/White_spiski
+
+# RKPchannel/RKP_bypass_configs — белые списки
+https://raw.githubusercontent.com/RKPchannel/RKP_bypass_configs/main/whitelist.txt

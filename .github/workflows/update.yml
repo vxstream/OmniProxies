@@ -10,6 +10,7 @@ on:
     paths:
       - "omniproxies.py"
       - "sources.txt"
+      - "sources-whitelist.txt"
       - "data/**"
       - "scripts/**"
       - "requirements.txt"
@@ -29,7 +30,11 @@ jobs:
     env:
       OUT_DIR: out
       STATE_DIR: out/state
-      TCP_CONCURRENCY: "400"
+      MAX_ENDPOINTS: "2500"
+      TCP_TIMEOUT: "2.5"
+      TCP_CONCURRENCY: "350"
+      PROBE_ATTEMPTS: "2"
+      PROBE_MIN_OK: "1"
       SINGBOX_CONCURRENCY: "48"
       SINGBOX_BUDGET_MIN: "45"
     steps:
